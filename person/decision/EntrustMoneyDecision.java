@@ -4,7 +4,6 @@ import exception.EatenByWolvesException;
 import exception.InsufficientFundsException;
 import exception.NoRouteException;
 import exception.ShipCrashedException;
-import person.Condition;
 import person.Person;
 import person.Trait;
 
@@ -16,8 +15,8 @@ public class EntrustMoneyDecision extends Decision {
     private final Collection<Person> candidates;
     private final long amount;
 
-    public EntrustMoneyDecision(Person hero, Collection<Person> candidates, long amount) {
-        super(hero, "Доверить деньги на хранение");
+    public EntrustMoneyDecision(Collection<Person> candidates, long amount) {
+        super("Доверить деньги на хранение");
         this.candidates = candidates;
         this.amount = amount;
     }
@@ -27,21 +26,19 @@ public class EntrustMoneyDecision extends Decision {
         // Выбираем наиболее надёжного человека из кандидатов
         Person bestTrustee = chooseBestTrustee();
         if (bestTrustee == null) {
-            System.out.println(hero + " не нашёл никого достойного доверия и оставил деньги при себе.");
+            System.out.println(executer + " не нашёл никого достойного доверия и оставил деньги при себе.");
             return;
         }
 
-        System.out.println("После оценки кандидатов выбран: " + bestTrustee + " (находится в: " + bestTrustee.getLocation() + ").");
+        System.out.println("После оценки кандидатов выбран: " + bestTrustee + ".");
 
-        // Отправляемся прямо к доверенному лицу
-        if (!hero.getLocation().equals(bestTrustee.getLocation())) {
-            System.out.println(hero + " отправляется к " + bestTrustee + "...");
-            hero.moveTo(bestTrustee);
+        // Отправляется прямо к доверенному лицу
+        if (!executer.getLocation().equals(bestTrustee.getLocation())) {
+            executer.moveTo(bestTrustee);
         }
 
         // Передает деньги
-        hero.transferMoney(bestTrustee, amount);
-        System.out.println(hero + " прибыл в " + hero.getLocation() + " и передал " + amount + " монет. Остаток у героя: " + hero.getBalance());
+        executer.transferMoney(bestTrustee, amount);
     }
 
     private Person chooseBestTrustee() {
@@ -49,18 +46,11 @@ public class EntrustMoneyDecision extends Decision {
         double bestScore = -10000;
 
         for (Person candidate : candidates) {
-            if (candidate == null || !candidate.isAlive() || candidate.equals(hero)) {
+            if (candidate == null || !candidate.isAlive() || candidate.equals(executer)) {
                 continue;
             }
 
             double score = 100.0;
-
-            // Влияние текущего состояния
-            if (candidate.getCondition() == Condition.DRUNK) {
-                score -= hero.hasTrait(Trait.CAUTIOUS) ? 120 : 80;
-            } else if (candidate.getCondition() == Condition.SLEEPY) {
-                score -= 20;
-            }
 
             // Плюсует положительные черты
             if (candidate.hasTrait(Trait.HONEST)) score += 60;
@@ -70,13 +60,13 @@ public class EntrustMoneyDecision extends Decision {
 
             // Минусуют отриц. черты
             if (candidate.hasTrait(Trait.GREEDY)) {
-                score -= hero.hasTrait(Trait.CAUTIOUS) ? 90 : 60;
+                score -= executer.hasTrait(Trait.CAUTIOUS) ? 90 : 60;
             }
             if (candidate.hasTrait(Trait.ALCOHOLIC)) {
                 score -= 40;
             }
             if (candidate.hasTrait(Trait.RISKY)) {
-                score -= hero.hasTrait(Trait.CAUTIOUS) ? 50 : 20;
+                score -= executer.hasTrait(Trait.CAUTIOUS) ? 50 : 20;
             }
 
             // Рандом 

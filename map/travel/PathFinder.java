@@ -5,7 +5,6 @@ import map.Link;
 import map.Terrain;
 import map.place.Place;
 import person.Person;
-import person.Trait;
 
 import java.util.*;
 
@@ -22,7 +21,7 @@ public final class PathFinder {
 
     public static List<Link> findPath(Place start, Place goal, Movable mover) throws NoRouteException {
         if (start == null || goal == null || mover == null) {
-            throw new IllegalArgumentException("Аргументы поиска пути не могут быть null");
+            throw new NullPointerException("Аргументы PathFinder не могут быть null");
         }
         if (start.equals(goal)) {
             return new ArrayList<>();
@@ -70,20 +69,7 @@ public final class PathFinder {
 
         if (mover instanceof Person person) {
             Terrain terrain = link.type();
-            Set<Trait> traits = person.getTraits();
-            double multiplier = 1.0;
-
-            switch (terrain) {
-                case OCEAN:
-                    multiplier = (traits.contains(Trait.SEAFAN)) ? 0.5 : 5;
-                    break;
-                case MOUNTAIN_ROAD:
-                    multiplier = (traits.contains(Trait.CAUTIOUS)) ? 4 : 1.5;
-                    break;
-                default:
-                    break;
-            }
-
+            double multiplier = person.getTerrainMultiplier(terrain);
             cost *= multiplier;
         }
 

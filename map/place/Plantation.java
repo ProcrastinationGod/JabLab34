@@ -8,8 +8,7 @@ import java.util.Set;
 
 public class Plantation extends CityObject implements Ownable {
     private Person owner;
-    private final Set<Person> workers = new HashSet<>();
-    private boolean workersFree = false;
+    private Set<Person> slaves = new HashSet<>();
 
     public Plantation(String name, City city, Person owner, int workerCount) {
         super(name, city);
@@ -17,13 +16,13 @@ public class Plantation extends CityObject implements Ownable {
         if (owner != null) {
             owner.addAsset(this);
         }
-        generateWorkers(workerCount);
+        generateSlaves(workerCount);
     }
 
-    // Генерирует случайных работников с помощью автоматического конструктора Person(Place)
-    private void generateWorkers(int count) {
+    // Генерирует рабов
+    private void generateSlaves(int count) {
         for (int i = 0; i < count; i++) {
-            workers.add(new Person(this));
+            slaves.add(new Person(this));
         }
     }
 
@@ -43,18 +42,20 @@ public class Plantation extends CityObject implements Ownable {
     }
 
     public Set<Person> getWorkers() {
-        return Set.copyOf(workers);
+        return Set.copyOf(slaves);
     }
 
-    public int freeWorkers() {
-        if (this.workersFree || workers.isEmpty()) {
-            return 0;
+    public void freeSlave(Person slave) {
+        slaves.remove(slave);
+        System.out.println(slave.getName() + " был освобожден от рабства ");
+    }
+
+    public int freeSlaves() {
+        int count = slaves.size();
+        for (Person slave : slaves) {
+            System.out.println(slave + " был освобожден от рабства");
         }
-        this.workersFree = true;
-        return workers.size();
-    }
-
-    public boolean areWorkersFree() {
-        return workersFree;
+        slaves.clear(); // Очищаем множество ПОСЛЕ завершения цикла!
+        return count;
     }
 }

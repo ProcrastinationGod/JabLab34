@@ -85,6 +85,9 @@ public abstract class Transport implements Ownable, Movable {
 
     @Override
     public void moveTo(Place destination) throws NoRouteException, ShipCrashedException, EatenByWolvesException {
+        if (destination == null) {
+            throw new NullPointerException("Place не может быть null");
+        }
         List<Link> route = PathFinder.findPath(this.location, destination, this);
         Journey.start(this, route);
     }

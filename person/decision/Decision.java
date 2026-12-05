@@ -7,18 +7,18 @@ import exception.ShipCrashedException;
 import person.Person;
 
 public abstract class Decision {
-    protected final Person hero;
+    protected Person executer;
     private final String title;
 
-    public Decision(Person hero, String title) {
-        this.hero = hero;
+    public Decision(String title) {
         this.title = title;
     }
 
-    public final void run() throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
-        System.out.println("\n>>> " + hero + " выполняет действие: " + title);
+    public final void run(Person executer) throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
+        this.executer = executer;
+        System.out.println("\n>>> " + executer + " выполняет действие: " + title);
         execute();
-        System.out.println("<<< Действие «" + title + "» закончилось.");
+        System.out.println("<<< Действие '" + title + "' закончилось.");
     }
 
     protected abstract void execute() throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException;

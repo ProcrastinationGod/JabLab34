@@ -30,14 +30,6 @@ public class Port extends CityObject {
         shipsIn.remove(ship);
     }
 
-    // Пополняем порт кораблями, если их меньше 3
-    private void ensureShipsAvailable() {
-        while (shipsIn.size() < MIN_SHIPS) {
-            Person captain = new Person(this);
-            addShip(new Ship(this, captain));
-        }
-    }
-
     // Нанять корабль в порту
     public Ship hireShip(Person client) throws InsufficientFundsException {
         ensureShipsAvailable();
@@ -51,5 +43,13 @@ public class Port extends CityObject {
 
         removeShip(chosenShip);
         return chosenShip;
+    }
+
+    // Пополняем порт кораблями, если их меньше 3
+    private void ensureShipsAvailable() {
+        while (shipsIn.size() < MIN_SHIPS) {
+            Person captain = new Person(this);
+            addShip(new Ship(this, captain));
+        }
     }
 }

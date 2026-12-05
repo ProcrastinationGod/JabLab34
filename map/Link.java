@@ -1,4 +1,5 @@
 package map;
+
 import map.place.Place;
 
 // Ребра, соединяющие граф 

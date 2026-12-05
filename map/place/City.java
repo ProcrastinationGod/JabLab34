@@ -11,14 +11,19 @@ public class City extends Place {
     private static final int MIN_CARTS = 3;
     private static final long CART_HIRE_COST = 30;
 
+    private Country country;
     private final Set<Cart> cartsIn = new HashSet<>();
 
-    public City(String name) {
+    public City(String name, Country country) {
         super(name);
     }
 
     public Set<Cart> getCarts() {
         return Set.copyOf(this.cartsIn);
+    }
+
+    public Country getCountry() {
+        return country;
     }
 
     public void addCart(Cart cart) {

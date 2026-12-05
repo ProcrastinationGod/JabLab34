@@ -14,6 +14,6 @@ public class ShipCrashedException extends Exception {
 
     @Override
     public String getMessage() {
-        return "Корабль разбился на маршруте «" + region + "»";
+        return "Корабль разбился на маршруте '" + region + "'";
     }
 }

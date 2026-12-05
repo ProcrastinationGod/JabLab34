@@ -1,4 +1,5 @@
 package map.place;
+
 import map.Terrain;
 
 abstract class CityObject extends Place {

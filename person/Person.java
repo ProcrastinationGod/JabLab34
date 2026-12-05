@@ -1,5 +1,6 @@
 package person;
 
+import exception.DeadPersonException;
 import exception.EatenByWolvesException;
 import exception.InsufficientFundsException;
 import exception.NoRouteException;
@@ -15,8 +16,10 @@ import map.travel.Journey;
 import map.travel.Movable;
 import map.travel.PathFinder;
 
+import person.decision.Decision;
 import transport.Transport;
 
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -24,11 +27,13 @@ import java.util.Random;
 import java.util.Set;
 
 public class Person implements Movable {
+
+    // 1. Статические поля и вложенные классы
+
     private static int nextId = 1;
     private static final Random RND = new Random();
 
     private static final class NameGenerator {
-
         private static final String[] FIRST_NAMES = {
             "Джек", "Томас", "Уильям", "Генри", "Артур",
             "Жоао", "Педру", "Диогу", "Карлос", "Мануэль",
@@ -48,18 +53,22 @@ public class Person implements Movable {
         }
     }
 
+    // 2. Поля объекта
+
     protected final int id;
     protected String name;
     protected Account account;
+    protected Set<Ownable> assets = new HashSet<>();
+
     private int age;
     private Place place;
     private LifeStatus lifeStatus;
     private Set<Trait> traits;
     private Condition condition;
     private Transport transport = null;
-    protected Set<Ownable> assets = new HashSet<>();
 
-    // Основной конструктор (все параметры задаются вручную)
+    // 3. Конструкторы
+    
     public Person(String name, long initialBalance, int age, LifeStatus lifeStatus,
                   Set<Trait> traits, Condition condition, Place place) {
         this.id = nextId++;
@@ -67,12 +76,11 @@ public class Person implements Movable {
         this.account = new Account(initialBalance);
         this.age = age;
         this.place = place;
-        this.lifeStatus = lifeStatus;
-        this.traits = traits;
-        this.condition =Condition.NORMAL;
+        this.lifeStatus = (lifeStatus != null) ? lifeStatus : LifeStatus.ALIVE;
+        this.traits = (traits != null) ? traits : EnumSet.noneOf(Trait.class);
+        this.condition = (condition != null) ? condition : Condition.NORMAL;
     }
 
-    // Автоматический конструктор (генерирует имя, баланс, возраст, черты и состояние)
     public Person(Place place) {
         this(
                 NameGenerator.generate(),
@@ -83,83 +91,41 @@ public class Person implements Movable {
                 Condition.NORMAL,
                 place
         );
-        this.condition = generateRandomCondition(this.traits);
+        this.condition = Condition.generateRandomCondition(this.traits);
     }
 
-    private static Condition generateRandomCondition(Set<Trait> traits) {
-        if (traits.contains(Trait.ALCOHOLIC) && RND.nextDouble() < 0.7) {
-            return Condition.DRUNK;
+    // 4. Жизненный цикл
+    
+    public void makeDecision(Decision decision)
+            throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
+        Objects.requireNonNull(decision, "Decision не может быть null");
+        if (!isAlive()) {
+            throw new DeadPersonException(this.name, "принимать решения");
         }
-        Condition[] conditions = Condition.values();
-        return conditions[RND.nextInt(conditions.length)];
+        decision.run(this);
     }
 
-    // Финансовые методы 
-
-    public long getBalance() {
-        return account.getBalance();
+    public void die() {
+        this.lifeStatus = LifeStatus.DEAD;
     }
 
-    public void receiveMoney(long amount) throws InsufficientFundsException{
-        account.deposit(amount);
-    }
-
-    public void takeMoney(long amount) throws InsufficientFundsException {
-        account.withdraw(amount);
-    }
-
-    public void transferMoney(Person receiver, long amount) throws InsufficientFundsException {
-        this.takeMoney(amount);
-        receiver.receiveMoney(amount);
-    }
-
-    // Имущество и транспорт
-
-    public void addAsset(Ownable asset) {
-        assets.add(asset);
-    }
-
-    public void removeAsset(Ownable asset) {
-        assets.remove(asset);
-    }
-
-    public Account getAccount() {
-        return this.account;
-    }
-
-    public Set<Ownable> getAssets() {
-        return assets;
-    }
-
-    public Transport getTransport() {
-        return transport;
-    }
-
-    public void setTransport(Transport transport) {
-        this.transport = transport;
-    }
-
-    // Перемещение
+    // 5. Перемещение 
 
     @Override
-    public Place getLocation() {
-        return place;
-    }
-
-    @Override
-    public void setLocation(Place place) {
-        this.place = place;
-    }
-
-    @Override
-    public void moveTo(Place destination) throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
+    public void moveTo(Place destination)
+            throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
+        Objects.requireNonNull(destination, "Place не может быть null");
+        if (!isAlive()) {
+            throw new DeadPersonException(this.name, "перемещаться");
+        }
         List<Link> route = PathFinder.findPath(this.place, destination, this);
         Journey.start(this, route);
     }
 
     public void moveTo(Person person) throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
-        Place place = person.getLocation();
-        moveTo(place);
+        Objects.requireNonNull(person, "Person не может быть null");
+        System.out.println(this.getName() + " отправляется к " + person.getName() + "...");
+        moveTo(person.getLocation());
     }
 
     @Override
@@ -167,7 +133,55 @@ public class Person implements Movable {
         return true;
     }
 
-    // Характеристики
+    public double getTerrainMultiplier(Terrain terrain) {
+        return switch (terrain) {
+            case OCEAN -> {
+                if (traits.contains(Trait.SEAFAN) || traits.contains(Trait.RISKY)) yield 0.5;
+                if (traits.contains(Trait.CAUTIOUS)) yield 6.0;
+                yield 3.0;
+            }
+            case MOUNTAIN_ROAD -> {
+                if (traits.contains(Trait.RISKY)) yield 0.7;
+                if (traits.contains(Trait.CAUTIOUS)) yield 4.0;
+                yield 1.0;
+            }
+            case CITY_ROAD -> 0.1;
+            default -> 1.0;
+        };
+    }
+
+    // 6. Финансы
+
+    public void receiveMoney(long amount) throws InsufficientFundsException {
+        account.deposit(amount);
+        System.out.println(getName() + " принимает деньги в количестве: " + amount);
+    }
+
+    public void takeMoney(long amount) throws InsufficientFundsException {
+        account.withdraw(amount);
+        System.out.println("  " + getName() + " снимает деньги в количестве: " + amount);
+    }
+
+    public void transferMoney(Person receiver, long amount) throws InsufficientFundsException {
+        Objects.requireNonNull(receiver, "Получатель не может быть null");
+        this.takeMoney(amount);
+        receiver.receiveMoney(amount);
+    }
+
+    public void addAsset(Ownable asset) {
+        Objects.requireNonNull(asset, "Ownable не может быть null");
+        assets.add(asset);
+    }
+
+    public void removeAsset(Ownable asset) {
+        assets.remove(asset);
+    }
+
+    // 7. get, set, has, is
+
+    public String getName() {
+        return name;
+    }
 
     public int getAge() {
         return age;
@@ -184,14 +198,43 @@ public class Person implements Movable {
     public boolean hasTrait(Trait trait) {
         return traits.contains(trait);
     }
-
+    
     public boolean isAlive() {
         return lifeStatus == LifeStatus.ALIVE;
     }
 
-    public void die() {
-        this.lifeStatus = LifeStatus.DEAD;
+    public long getBalance() {
+        return account.getBalance();
     }
+
+    public Account getAccount() {
+        return account;
+    }
+
+    public Set<Ownable> getAssets() {
+        return assets;
+    }
+
+    public Transport getTransport() {
+        return transport;
+    }
+
+    public void setTransport(Transport transport) {
+        this.transport = transport;
+    }
+
+    @Override
+    public Place getLocation() {
+        return place;
+    }
+
+    @Override
+    public void setLocation(Place place) {
+        Objects.requireNonNull(place, "Place не может быть null");
+        this.place = place;
+    }
+
+    // 8. Методы Object
 
     @Override
     public String toString() {
@@ -201,7 +244,7 @@ public class Person implements Movable {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || this.getClass() != o.getClass()) return false;
         Person person = (Person) o;
         return id == person.id;
     }

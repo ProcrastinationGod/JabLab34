@@ -3,13 +3,16 @@ package map.travel;
 import exception.EatenByWolvesException;
 import exception.InsufficientFundsException;
 import exception.ShipCrashedException;
+
 import map.Link;
 import map.Terrain;
 import map.place.City;
 import map.place.Port;
+
 import person.Condition;
 import person.Person;
 import person.Trait;
+
 import transport.Cart;
 import transport.Ship;
 import transport.Transport;
@@ -22,18 +25,15 @@ public final class Journey {
 
     private Journey() { }
 
-    // Для  человека
     public static void start(Person traveler, List<Link> route) throws ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
-        start(traveler, route, new Random());
-    }
+        Random rnd = new Random();
 
-    public static void start(Person traveler, List<Link> route, Random rnd) throws ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
         for (Link path : route) {
             if (path.type() == Terrain.OCEAN && path.from() instanceof Port port) {
                 Ship ship = port.hireShip(traveler);
                 traveler.setTransport(ship);
 
-                  System.out.println("  [Путь] " + traveler + " плывёт на корабле по маршруту '" + path.name());
+                  System.out.println("  [Путь] " + traveler + " плывёт на корабле по маршруту '" + path.name() + "'");
 
                 start(ship, List.of(path), rnd);
 
@@ -77,7 +77,7 @@ public final class Journey {
         }
     }
 
-    // Запуска для транспорта
+    // Запуск для транспорта
     public static void start(Transport transport, List<Link> route)
             throws ShipCrashedException, EatenByWolvesException {
         start(transport, route, new Random());
@@ -131,8 +131,7 @@ public final class Journey {
             double survivalChance = Math.max(0.10, Math.min(0.95, teamSkill));
 
             if (rnd.nextDouble() < survivalChance) {
-                System.out.println("[СПАСЕНИЕ] Путники успешно отбились от стаи (общий шанс выживания: "
-                        + Math.round(survivalChance * 100) + "%)!");
+                System.out.println("[СПАСЕНИЕ] Путники успешно отбились от стаи (общий шанс выживания: " + Math.round(survivalChance * 100) + "%)!");
             } else {
                 throw new EatenByWolvesException(path.name());
             }
@@ -168,7 +167,7 @@ public final class Journey {
         for (Trait trait : captainTraits) {
             overallDanger += trait.getTravelDanger();
         }
-        
+
         return overallDanger;
     }
 }
