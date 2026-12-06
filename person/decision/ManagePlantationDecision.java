@@ -1,9 +1,8 @@
 package person.decision;
 
-import exception.EatenByWolvesException;
 import exception.InsufficientFundsException;
 import exception.NoRouteException;
-import exception.ShipCrashedException;
+import exception.TravelDangerException;
 import finance.Ownable;
 import map.place.Plantation;
 import person.Trait;
@@ -24,7 +23,7 @@ public class ManagePlantationDecision extends Decision {
     }
 
     @Override
-    protected void execute() throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
+    protected void execute() throws NoRouteException, InsufficientFundsException, TravelDangerException {
         Plantation plantation = findPlantation();
         if (plantation == null) {
             System.out.println("У " + executer + " нет плантации!");

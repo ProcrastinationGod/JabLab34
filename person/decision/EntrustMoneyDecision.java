@@ -1,9 +1,9 @@
 package person.decision;
 
-import exception.EatenByWolvesException;
 import exception.InsufficientFundsException;
 import exception.NoRouteException;
-import exception.ShipCrashedException;
+import exception.TravelDangerException;
+
 import person.Person;
 import person.Trait;
 
@@ -11,7 +11,6 @@ import java.util.Collection;
 import java.util.Random;
 
 public class EntrustMoneyDecision extends Decision {
-    private static final Random rnd = new Random();
     private final Collection<Person> candidates;
     private final long amount;
 
@@ -22,7 +21,7 @@ public class EntrustMoneyDecision extends Decision {
     }
 
     @Override
-    protected void execute() throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
+    protected void execute() throws NoRouteException, InsufficientFundsException, TravelDangerException {
         // Выбираем наиболее надёжного человека из кандидатов
         Person bestTrustee = chooseBestTrustee();
         if (bestTrustee == null) {
@@ -70,6 +69,8 @@ public class EntrustMoneyDecision extends Decision {
             }
 
             // Рандом 
+            Random rnd = new Random();
+            
             double randomFactor = (rnd.nextDouble() * 30.0) - 15.0;
             score += randomFactor;
 

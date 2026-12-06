@@ -1,9 +1,8 @@
 package map.travel;
 
-import exception.EatenByWolvesException;
 import exception.InsufficientFundsException;
 import exception.NoRouteException;
-import exception.ShipCrashedException;
+import exception.TravelDangerException;
 import map.Terrain;
 import map.place.Place;
 
@@ -12,5 +11,5 @@ public interface Movable {
     void setLocation(Place location);
     boolean canTrasspass(Terrain terrain);
 
-    void moveTo(Place destination) throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException;
+    void moveTo(Place destination) throws NoRouteException, TravelDangerException, InsufficientFundsException;
 }

@@ -2,6 +2,7 @@ import exception.EatenByWolvesException;
 import exception.InsufficientFundsException;
 import exception.NoRouteException;
 import exception.ShipCrashedException;
+import exception.TravelDangerException;
 import map.Terrain;
 import map.place.City;
 import map.place.House;
@@ -88,11 +89,12 @@ public class Main {
         widow.setLocation(widowHouse);
 
         List<Person> candidates = List.of(widow, friendCaptain);
+        candidates = List.of(widow);
 
         // Плантация героя в Сан-Паулу
         Plantation brazilPlantation = new Plantation("Сахарная плантация", saoPaulo, hero, 5);
 
-        // CЮЖЕТ
+        // Cюжет
         System.out.println("=== НАЧАЛО ИСТОРИИ ===");
         System.out.println("Герой: " + hero + " | Черты: " + hero.getTraits() + " | Баланс: " + hero.getBalance() + " монет.");
         System.out.println("Стартовая локация: " + hero.getLocation());
@@ -101,15 +103,15 @@ public class Main {
             hero.makeDecision(new EntrustMoneyDecision(candidates, 15000));
             hero.makeDecision(new ManagePlantationDecision());
         } catch (ShipCrashedException e) {
-            hero.die();
             System.out.println("\n[КОНЕЦ СЦЕНАРИЯ - КОРАБЛЕКРУШЕНИЕ] " + e.getMessage());
         } catch (EatenByWolvesException e) {
-            hero.die();
             System.out.println("\n[КОНЕЦ СЦЕНАРИЯ - ВОЛКИ] " + e.getMessage());
+        } catch (TravelDangerException e) {
+            System.out.println("\n[КОНЕЦ СЦЕНАРИЯ - КАТАСТРОФА В ПУТИ] " + e.getMessage()); 
         } catch (InsufficientFundsException e) {
             System.out.println("\n[ОСТАНОВКА В ПУТИ - НЕ ХВАТИЛО ДЕНЕГ] " + e.getMessage());
         } catch (NoRouteException e) {
             System.out.println("\n[ОСТАНОВКА В ПУТИ - НЕТ МАРШРУТА] " + e.getMessage());
-        }
+        } 
     }
 }

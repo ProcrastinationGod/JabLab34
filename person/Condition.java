@@ -5,26 +5,26 @@ import java.util.Random;
 
 public enum Condition {
     NORMAL(0.0),
-    DRUNK(0.06),
-    SLEEPY(0.04);
+    DRUNK(-0.2),
+    SLEEPY(-0.1);
 
-    private final double travelDanger;
+    private final double survivalSkill;
 
-    Condition(double travelDanger) {
-        this.travelDanger = travelDanger;
+    Condition(double survivalSkill) {
+        this.survivalSkill = survivalSkill;
     }
 
-    public double getTravelDanger() {
-        return this.travelDanger;
+    public double getSurvivalSkill() {
+        return this.survivalSkill;
     }
     
     public static Condition generateRandomCondition(Set<Trait> traits) {
-        Random RND = new Random();
+        Random rnd = new Random();
 
-        if (traits.contains(Trait.ALCOHOLIC) && RND.nextDouble() < 0.8) {
+        if (traits.contains(Trait.ALCOHOLIC) && rnd.nextDouble() < 0.8) {
             return Condition.DRUNK;
         }
         Condition[] conditions = Condition.values();
-        return conditions[RND.nextInt(conditions.length)];
+        return conditions[rnd.nextInt(conditions.length)];
     }
 }

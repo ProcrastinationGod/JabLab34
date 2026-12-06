@@ -1,7 +1,7 @@
 package exception;
 
-public class EatenByWolvesException extends Exception {
+public class EatenByWolvesException extends TravelDangerException {
     public EatenByWolvesException(String routeName) {
-        super("На маршруте '" + routeName + "' стая волков загрызла путника!");
+        super("Путников растерзала стая волков на маршруте '" + routeName + "'");
     }
 }

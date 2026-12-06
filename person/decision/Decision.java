@@ -1,9 +1,8 @@
 package person.decision;
 
-import exception.EatenByWolvesException;
 import exception.InsufficientFundsException;
 import exception.NoRouteException;
-import exception.ShipCrashedException;
+import exception.TravelDangerException;
 import person.Person;
 
 public abstract class Decision {
@@ -14,12 +13,12 @@ public abstract class Decision {
         this.title = title;
     }
 
-    public final void run(Person executer) throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
+    public final void run(Person executer) throws NoRouteException, InsufficientFundsException, TravelDangerException {
         this.executer = executer;
         System.out.println("\n>>> " + executer + " выполняет действие: " + title);
         execute();
         System.out.println("<<< Действие '" + title + "' закончилось.");
     }
 
-    protected abstract void execute() throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException;
+    protected abstract void execute() throws NoRouteException, InsufficientFundsException, TravelDangerException;
 }

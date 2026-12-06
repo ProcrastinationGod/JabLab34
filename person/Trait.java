@@ -9,16 +9,15 @@ import java.util.Set;
 
 public enum Trait {
     GREEDY(0.0),
-    RISKY(0.01),
-    CAUTIOUS(-0.02),
-    ALCOHOLIC(0.01),
+    RISKY(0.15),
+    CAUTIOUS(0.20), 
+    ALCOHOLIC(-0.05),
     GENEROUS(0.0),
     HONEST(0.0),
     HUMANIST(0.0),
-    SEAFAN(0.0);
+    SEAFAN(0.10); 
 
-    private static final Random RND = new Random();
-    private final double travelDanger;
+    private final double survivalSkill;
     private Trait oppositeTrait;
 
     static {
@@ -31,19 +30,21 @@ public enum Trait {
         second.oppositeTrait = first;
     }
 
-    Trait(double travelDanger) {
-        this.travelDanger = travelDanger;
+    Trait(double survivalSkill) {
+        this.survivalSkill = survivalSkill;
     }
 
-    public double getTravelDanger() {
-        return this.travelDanger;
+    public double getSurvivalSkill() {
+        return this.survivalSkill;
     }
 
     public static Set<Trait> randomSet() {
-        return randomSet(1 + RND.nextInt(3));
+        Random rnd = new Random();
+        return randomSet(1 + rnd.nextInt(3));
     }
 
     public static Set<Trait> randomSet(int amount) {
+        Random rnd = new Random();
         Trait[] allTraits = values();
         if (amount < 1 || amount > allTraits.length) {
             throw new IllegalArgumentException(
@@ -52,7 +53,7 @@ public enum Trait {
         }
 
         List<Trait> pool = new ArrayList<>(List.of(allTraits));
-        Collections.shuffle(pool, RND);
+        Collections.shuffle(pool, rnd);
 
         Set<Trait> result = EnumSet.noneOf(Trait.class);
         for (Trait candidate : pool) {

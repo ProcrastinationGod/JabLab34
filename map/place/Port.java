@@ -7,7 +7,7 @@ import transport.Ship;
 import java.util.HashSet;
 import java.util.Set;
 
-public class Port extends CityObject {
+public class Port extends CityObject implements TransportHub<Ship> {
     private static final int MIN_SHIPS = 3;
     private static final long SHIP_HIRE_COST = 200;
 
@@ -21,35 +21,44 @@ public class Port extends CityObject {
         return Set.copyOf(this.shipsIn);
     }
 
-    public void addShip(Ship ship) {
+    @Override
+    public void parkTransport(Ship ship) {
         shipsIn.add(ship);
         ship.setLocation(this);
     }
 
-    public void removeShip(Ship ship) {
+    @Override
+    public void removeTransport(Ship ship) {
         shipsIn.remove(ship);
     }
 
     // Нанять корабль в порту
-    public Ship hireShip(Person client) throws InsufficientFundsException {
-        ensureShipsAvailable();
+    @Override
+    public Ship hireTransport(Person client) throws InsufficientFundsException {
+        ensureTransportAvailable();
 
         Ship chosenShip = shipsIn.iterator().next();
 
         Person owner = chosenShip.getOwner();
         if (owner != null && !owner.equals(client)) {
             client.transferMoney(owner, SHIP_HIRE_COST);
+            System.out.println(client.getName() + " нанимает корабль у капитана " + owner.getName());
         }
 
-        removeShip(chosenShip);
+        removeTransport(chosenShip);
         return chosenShip;
     }
 
-    // Пополняем порт кораблями, если их меньше 3
-    private void ensureShipsAvailable() {
+    // Пополняем порт кораблями, если их меньше минимума.
+    private void ensureTransportAvailable() {
         while (shipsIn.size() < MIN_SHIPS) {
             Person captain = new Person(this);
-            addShip(new Ship(this, captain));
+            parkTransport(new Ship(this, captain));
         }
+    }
+
+    @Override
+    public Class<Ship> getSupportedTransport() {
+        return Ship.class;
     }
 }

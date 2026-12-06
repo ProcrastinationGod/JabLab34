@@ -1,10 +1,9 @@
 package person;
 
 import exception.DeadPersonException;
-import exception.EatenByWolvesException;
 import exception.InsufficientFundsException;
 import exception.NoRouteException;
-import exception.ShipCrashedException;
+import exception.TravelDangerException;
 
 import finance.Account;
 import finance.Ownable;
@@ -17,6 +16,7 @@ import map.travel.Movable;
 import map.travel.PathFinder;
 
 import person.decision.Decision;
+
 import transport.Transport;
 
 import java.util.EnumSet;
@@ -31,7 +31,6 @@ public class Person implements Movable {
     // 1. Статические поля и вложенные классы
 
     private static int nextId = 1;
-    private static final Random RND = new Random();
 
     private static final class NameGenerator {
         private static final String[] FIRST_NAMES = {
@@ -47,8 +46,9 @@ public class Person implements Movable {
         };
 
         public static String generate() {
-            String firstName = FIRST_NAMES[RND.nextInt(FIRST_NAMES.length)];
-            String lastName = LAST_NAMES[RND.nextInt(LAST_NAMES.length)];
+            Random rnd = new Random();
+            String firstName = FIRST_NAMES[rnd.nextInt(FIRST_NAMES.length)];
+            String lastName = LAST_NAMES[rnd.nextInt(LAST_NAMES.length)];
             return firstName + " " + lastName;
         }
     }
@@ -82,10 +82,11 @@ public class Person implements Movable {
     }
 
     public Person(Place place) {
+        Random rnd = new Random();
         this(
                 NameGenerator.generate(),
-                50 + RND.nextInt(1951),
-                20 + RND.nextInt(36),
+                50 + rnd.nextInt(1951),
+                20 + rnd.nextInt(36),
                 LifeStatus.ALIVE,
                 Trait.randomSet(),
                 Condition.NORMAL,
@@ -97,7 +98,7 @@ public class Person implements Movable {
     // 4. Жизненный цикл
     
     public void makeDecision(Decision decision)
-            throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
+            throws NoRouteException, InsufficientFundsException, TravelDangerException {
         Objects.requireNonNull(decision, "Decision не может быть null");
         if (!isAlive()) {
             throw new DeadPersonException(this.name, "принимать решения");
@@ -106,14 +107,18 @@ public class Person implements Movable {
     }
 
     public void die() {
+        if (!isAlive()) {
+            throw new DeadPersonException(name, "умереть дважды.");
+        }
         this.lifeStatus = LifeStatus.DEAD;
+        System.out.println("  [СМЕРТЬ] " + getName() + " умирает.");
     }
 
     // 5. Перемещение 
 
     @Override
     public void moveTo(Place destination)
-            throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
+            throws NoRouteException, InsufficientFundsException, TravelDangerException {
         Objects.requireNonNull(destination, "Place не может быть null");
         if (!isAlive()) {
             throw new DeadPersonException(this.name, "перемещаться");
@@ -122,15 +127,18 @@ public class Person implements Movable {
         Journey.start(this, route);
     }
 
-    public void moveTo(Person person) throws NoRouteException, ShipCrashedException, InsufficientFundsException, EatenByWolvesException {
+    public void moveTo(Person person) throws NoRouteException, InsufficientFundsException, TravelDangerException {
         Objects.requireNonNull(person, "Person не может быть null");
+        if (!isAlive()) {
+            throw new DeadPersonException(this.name, "перемещаться");
+        }
         System.out.println(this.getName() + " отправляется к " + person.getName() + "...");
         moveTo(person.getLocation());
     }
 
     @Override
     public boolean canTrasspass(Terrain terrain) {
-        return true;
+        return (terrain.equals(Terrain.CITY_ROAD));
     }
 
     public double getTerrainMultiplier(Terrain terrain) {
@@ -154,12 +162,12 @@ public class Person implements Movable {
 
     public void receiveMoney(long amount) throws InsufficientFundsException {
         account.deposit(amount);
-        System.out.println(getName() + " принимает деньги в количестве: " + amount);
+        System.out.println("  [ФИНАНСЫ] " + getName() + " принимает деньги в количестве: " + amount);
     }
 
     public void takeMoney(long amount) throws InsufficientFundsException {
         account.withdraw(amount);
-        System.out.println("  " + getName() + " снимает деньги в количестве: " + amount);
+        System.out.println("  [ФИНАНСЫ] " + getName() + " снимает деньги в количестве: " + amount);
     }
 
     public void transferMoney(Person receiver, long amount) throws InsufficientFundsException {
@@ -222,16 +230,29 @@ public class Person implements Movable {
     public void setTransport(Transport transport) {
         this.transport = transport;
     }
+    
+    public double getSurvivalSkill() {
+        double skill = 0.40;
+
+        skill += condition.getSurvivalSkill();
+
+        for (Trait trait : this.traits) {
+            skill += trait.getSurvivalSkill();
+        }
+        return skill;
+    }
 
     @Override
     public Place getLocation() {
         return place;
     }
+    
 
     @Override
     public void setLocation(Place place) {
         Objects.requireNonNull(place, "Place не может быть null");
         this.place = place;
+        System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + this + " прибыл в " + place);
     }
 
     // 8. Методы Object
