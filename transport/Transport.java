@@ -1,5 +1,6 @@
 package transport;
 
+import exception.InsufficientFundsException;
 import exception.NoRouteException;
 import exception.TravelDangerException;
 import finance.Ownable;
@@ -28,6 +29,7 @@ public abstract class Transport implements Ownable, Movable {
     private Place location;
     private final EnumSet<Terrain> supportedTerrain;
     private final Set<Person> passengers = new HashSet<>();
+    protected String name;
     private boolean destroyed = false;
 
     // 2. Конструктор
@@ -37,11 +39,12 @@ public abstract class Transport implements Ownable, Movable {
         this.owner = owner;
         this.driver = owner; // По умолчанию владелец сам управляет транспортом
         this.supportedTerrain = Objects.requireNonNull(supportedTerrain, "Список местностей не может быть null");
+        this.name = "Транспорт"; 
     }
 
     // 3. Управление пассажирами и жизненным циклом
     public void board(Person person) {
-        Objects.requireNonNull(person, "Person не может быть null");
+            Objects.requireNonNull(person, "Person не может быть null");
         if (destroyed) {
             throw new IllegalStateException("Нельзя сесть на разрушенный транспорт");
         }
@@ -57,7 +60,7 @@ public abstract class Transport implements Ownable, Movable {
 
     public void destroy() {
         if (destroyed) {
-            return;
+            throw new IllegalStateException("Транспорт уже разрушен и не может быть разрушен снова.");
         }
         this.destroyed = true;
 
@@ -88,6 +91,7 @@ public abstract class Transport implements Ownable, Movable {
     }
 
     public void setDriver(Person driver) {
+        Objects.requireNonNull(driver, "Person не может быть null");
         this.driver = driver;
     }
 
@@ -97,6 +101,7 @@ public abstract class Transport implements Ownable, Movable {
 
     @Override
     public void setLocation(Place location) {
+        Objects.requireNonNull(location, "Place не может быть null");
         this.location = location;
         if (this.driver != null && this.driver.isAlive()) {
             this.driver.setLocation(location);
@@ -119,11 +124,12 @@ public abstract class Transport implements Ownable, Movable {
     }
 
     public void setOwner(Person owner) {
+        Objects.requireNonNull(owner, "Person не может быть null");
         this.owner = owner;
     }
 
     public EnumSet<Terrain> getSupportedTerrain() {
-        return EnumSet.copyOf(this.supportedTerrain);
+        return this.supportedTerrain;
     }
 
     // 5. Реализация интерфейса Movable
@@ -138,7 +144,16 @@ public abstract class Transport implements Ownable, Movable {
     }
 
     @Override
-    public void moveTo(Place destination) throws NoRouteException, TravelDangerException {
+    public void handleDisaster() {
+        if (destroyed) {
+            throw new IllegalStateException("Транспорт уже разрушен и не может попасть в катастрофу повторно.");
+        }
+        destroy();
+    }
+
+
+    @Override
+    public void moveTo(Place destination) throws NoRouteException, TravelDangerException, InsufficientFundsException {
         Objects.requireNonNull(destination, "Place не может быть null");
         if (destroyed) {
             throw new IllegalStateException("Разрушенный транспорт не может перемещаться");
@@ -147,10 +162,26 @@ public abstract class Transport implements Ownable, Movable {
         Journey.start(this, route);
     }
 
+    @Override
+    public void travelStep(Link path) throws TravelDangerException {
+        if (destroyed) {
+            throw new IllegalStateException("Разрушенный транспорт не может перемещаться");
+        }
+        System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + this + " движется по маршруту '" + path.name() + "'");
+        Journey.runTicks(this, path);
+        setLocation(path.to());
+    }
+
+    @Override
+    public double getSurvivalSkill() {
+        return driver.getSurvivalSkill();
+    };
+
+
     // 6. Методы Object
     @Override
     public String toString() {
-        return getClass().getSimpleName() + " #" + id;
+        return name;
     }
 
     @Override

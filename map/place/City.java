@@ -1,6 +1,7 @@
 package map.place;
 
 import exception.InsufficientFundsException;
+
 import person.Person;
 import transport.Cart;
 

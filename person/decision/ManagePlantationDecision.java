@@ -4,37 +4,28 @@ import exception.InsufficientFundsException;
 import exception.NoRouteException;
 import exception.TravelDangerException;
 
-import finance.Ownable;
-
 import map.place.Plantation;
 
 import person.Trait;
 
+import java.util.Objects;
+
 public class ManagePlantationDecision extends Decision {
+    private final Plantation plantation;
 
-    public ManagePlantationDecision() {
+    public ManagePlantationDecision(Plantation plantation) {
         super("Разобраться с плантацией");
-    }
-
-    private Plantation findPlantation() {
-        for (Ownable asset : executer.getAssets()) {
-            if (asset instanceof Plantation) {
-                return (Plantation) asset;
-            }
-        }
-        return null;
+        this.plantation = Objects.requireNonNull(plantation, "Plantation не может быть null");
     }
 
     @Override
     protected void execute() throws NoRouteException, InsufficientFundsException, TravelDangerException {
-        Plantation plantation = findPlantation();
         if (plantation == null) {
-            System.out.println("У " + executer + " нет плантации!");
+            System.out.println("  [РЕШЕНИЕ] У " + executer + " нет плантации!");
             return;
         }
 
         if (!executer.getLocation().equals(plantation)) {
-            System.out.println(executer + " отправляется на плантацию '" + plantation + "'...");
             executer.moveTo(plantation);
         }
 

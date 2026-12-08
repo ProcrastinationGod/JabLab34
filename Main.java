@@ -65,14 +65,14 @@ public class Main {
 
         // Главный герой (стартует в Лиссабоне).
         Person hero = new Person(
-                "Робинзон", 30000, 27, LifeStatus.ALIVE,
+                "Робинзон Крузо", 30000, 27, LifeStatus.ALIVE,
                 Trait.randomSet(),
                 Condition.NORMAL,
                 lisbon
         );
 
         Person friendCaptain = new Person(
-                "Капитан Смит (друг Робинзона)", 2000, 38, LifeStatus.ALIVE,
+                "Капитан Смит", 2000, 38, LifeStatus.ALIVE,
                 EnumSet.of(Trait.SEAFAN, Trait.HONEST, Trait.GENEROUS),
                 Condition.NORMAL,
                 lisbonPort
@@ -101,7 +101,7 @@ public class Main {
 
         try {
             hero.makeDecision(new EntrustMoneyDecision(candidates, 15000));
-            hero.makeDecision(new ManagePlantationDecision());
+            hero.makeDecision(new ManagePlantationDecision(brazilPlantation));
         } catch (ShipCrashedException e) {
             System.out.println("\n[КОНЕЦ СЦЕНАРИЯ - КОРАБЛЕКРУШЕНИЕ] " + e.getMessage());
         } catch (EatenByWolvesException e) {

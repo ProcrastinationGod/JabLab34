@@ -3,33 +3,33 @@ package map;
 import exception.EatenByWolvesException;
 import exception.ShipCrashedException;
 import exception.TravelDangerException;
-import person.Person;
+import map.travel.Movable;
 
 import java.util.Random;
 
 public enum Terrain {
     CITY_ROAD(0.0) {
         @Override
-        public void checkDanger(Link path, Person traveler, Person captain, Random rnd) {
+        public void checkDanger(Link path, Movable mover) {
             // В городе безопасно
         }
     },
     ROAD(0.0) {
         @Override
-        public void checkDanger(Link path, Person traveler, Person captain, Random rnd) {
+        public void checkDanger(Link path, Movable mover) {
             // На обычной дороге безопасно
         }
     },
     OCEAN(0.03) {
         @Override
-        public void checkDanger(Link path, Person traveler, Person captain, Random rnd)
+        public void checkDanger(Link path, Movable mover)
                 throws ShipCrashedException {
             System.out.println("  [ОПАСНОСТЬ] На пути '" + path.name() + "' начался шторм!");
 
-            double survivalChance = (captain != null) ? captain.getSurvivalSkill() : 0.40;
+            double survivalChance = mover.getSurvivalSkill();
 
-            if (rnd.nextDouble() < survivalChance) {
-                System.out.println("  [СПАСЕНИЕ] Корабль успешно пережил шторм (общий шанс выживания: "
+            if (RND.nextDouble() < survivalChance) {
+                System.out.println("  [СПАСЕНИЕ] " + mover + " успешно пережил шторм (шанс выживания: "
                         + Math.round(survivalChance * 100) + "%)!");
             } else {
                 throw new ShipCrashedException(path.name());
@@ -38,16 +38,14 @@ public enum Terrain {
     },
     MOUNTAIN_ROAD(0.25) {
         @Override
-        public void checkDanger(Link path, Person traveler, Person captain, Random rnd)
+        public void checkDanger(Link path, Movable mover)
                 throws EatenByWolvesException {
             System.out.println("  [ОПАСНОСТЬ] На пути '" + path.name() + "' напала стая волков!");
 
-            double travelerSkill = (traveler != null) ? traveler.getSurvivalSkill() : 0.0;
-            double captainSkill = (captain != null) ? captain.getSurvivalSkill() : 0.0;
-            double survivalChance = Math.min(0.95, travelerSkill + captainSkill);
+            double survivalChance = Math.min(0.95, mover.getSurvivalSkill());
 
-            if (rnd.nextDouble() < survivalChance) {
-                System.out.println("  [СПАСЕНИЕ] Путники успешно отбились от стаи (общий шанс выживания: "
+            if (RND.nextDouble() < survivalChance) {
+                System.out.println("  [СПАСЕНИЕ] " + mover + " успешно отбился от стаи (шанс выживания: "
                         + Math.round(survivalChance * 100) + "%)!");
             } else {
                 throw new EatenByWolvesException(path.name());
@@ -55,6 +53,7 @@ public enum Terrain {
         }
     };
 
+    private static final Random RND = new Random();
     private final double baseDangerRate;
 
     Terrain(double baseDangerRate) {
@@ -65,6 +64,6 @@ public enum Terrain {
         return baseDangerRate;
     }
 
-    public abstract void checkDanger(Link path, Person traveler, Person captain, Random rnd)
+    public abstract void checkDanger(Link path, Movable mover)
             throws TravelDangerException;
 }

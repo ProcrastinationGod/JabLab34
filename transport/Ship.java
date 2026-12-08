@@ -7,5 +7,6 @@ import java.util.EnumSet;
 public class Ship extends Transport {
     public Ship(Port location, Person owner) {
         super(location, owner, EnumSet.of(Terrain.OCEAN));
+        this.name = "Корабль";
     }
 }

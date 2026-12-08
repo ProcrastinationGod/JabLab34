@@ -15,9 +15,9 @@ public abstract class Decision {
 
     public final void run(Person executer) throws NoRouteException, InsufficientFundsException, TravelDangerException {
         this.executer = executer;
-        System.out.println("\n>>> " + executer + " выполняет действие: " + title);
+        System.out.println(executer + " выполняет действие: " + title);
         execute();
-        System.out.println("<<< Действие '" + title + "' закончилось.");
+        System.out.println("Действие '" + title + "' закончилось.");
     }
 
     protected abstract void execute() throws NoRouteException, InsufficientFundsException, TravelDangerException;

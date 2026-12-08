@@ -11,6 +11,7 @@ import finance.Ownable;
 import map.Link;
 import map.Terrain;
 import map.place.Place;
+import map.place.TransportHub;
 import map.travel.Journey;
 import map.travel.Movable;
 import map.travel.PathFinder;
@@ -28,7 +29,7 @@ import java.util.Set;
 
 public class Person implements Movable {
 
-    // 1. Статические поля и вложенные классы
+    // 1. Стат поля и вложенные классы
 
     private static int nextId = 1;
 
@@ -124,6 +125,7 @@ public class Person implements Movable {
             throw new DeadPersonException(this.name, "перемещаться");
         }
         List<Link> route = PathFinder.findPath(this.place, destination, this);
+        System.out.println(this.getName() + " отправляется в "  + place.getName() + "...");
         Journey.start(this, route);
     }
 
@@ -134,6 +136,30 @@ public class Person implements Movable {
         }
         System.out.println(this.getName() + " отправляется к " + person.getName() + "...");
         moveTo(person.getLocation());
+    }
+
+    @Override
+    public void travelStep(Link path) throws TravelDangerException, InsufficientFundsException {
+        Terrain terrain = path.type();
+        TransportHub<?> startHub = path.from().getTransportHub();
+
+        if (!canTrasspass(terrain) && startHub != null) {
+            Transport transport = startHub.hireTransport(this);
+            transport.board(this);
+
+            Journey.start(transport, List.of(path));
+
+            transport.disembark(this);
+            TransportHub<?> endHub = path.to().getTransportHub();
+            if (endHub != null) {
+                endHub.park(transport);
+            }
+            return;
+        }
+
+        System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + this + " идёт пешком по маршруту '" + path.name() + "'");
+        Journey.runTicks(this, path);
+        setLocation(path.to());
     }
 
     @Override
@@ -159,6 +185,12 @@ public class Person implements Movable {
         };
     }
 
+    @Override
+    public void handleDisaster() {
+        if (isAlive()) {
+            die();
+        }
+    }
     // 6. Финансы
 
     public void receiveMoney(long amount) throws InsufficientFundsException {
@@ -232,6 +264,7 @@ public class Person implements Movable {
         this.transport = transport;
     }
     
+    @Override
     public double getSurvivalSkill() {
         double skill = 0.40;
 
