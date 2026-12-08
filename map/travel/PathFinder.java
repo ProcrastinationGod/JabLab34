@@ -4,9 +4,14 @@ import exception.NoRouteException;
 import map.Link;
 import map.Terrain;
 import map.place.Place;
-import person.Person;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.PriorityQueue;
 
 public final class PathFinder {
 
@@ -17,19 +22,19 @@ public final class PathFinder {
         }
     }
 
-    private PathFinder() {}
+    private PathFinder() { }
 
     public static List<Link> findPath(Place start, Place goal, Movable mover) throws NoRouteException {
-        if (start == null || goal == null || mover == null) {
-            throw new NullPointerException("Аргументы PathFinder не могут быть null");
-        }
+        Objects.requireNonNull(start, "Начальное место (start) не может быть null");
+        Objects.requireNonNull(goal, "Целевое место (goal) не может быть null");
+        Objects.requireNonNull(mover, "Объект перемещения (mover) не может быть null");
+
         if (start.equals(goal)) {
             return new ArrayList<>();
         }
 
         Map<Place, Double> bestCost = new HashMap<>();
         Map<Place, Link> cameFrom = new HashMap<>();
-        
         PriorityQueue<Node> queue = new PriorityQueue<>();
 
         bestCost.put(start, 0.0);
@@ -50,8 +55,7 @@ public final class PathFinder {
             for (Link link : currentPlace.getLinks()) {
                 Place next = link.to();
                 double newCost = current.cost() + calculateCost(link, mover);
-
-                double oldCost = bestCost.containsKey(next) ? bestCost.get(next) : Double.MAX_VALUE;
+                double oldCost = bestCost.getOrDefault(next, Double.MAX_VALUE);
 
                 if (newCost < oldCost) {
                     bestCost.put(next, newCost);
@@ -65,17 +69,9 @@ public final class PathFinder {
     }
 
     private static double calculateCost(Link link, Movable mover) {
-        double cost = link.ticks();
-
-        if (mover instanceof Person person) {
-            Terrain terrain = link.type();
-            double multiplier = person.getTerrainMultiplier(terrain);
-            cost *= multiplier;
-        }
-
-        return cost;
+        Terrain terrain = link.type();
+        return link.ticks() * mover.getTerrainMultiplier(terrain);
     }
-
 
     private static List<Link> reconstructPath(Map<Place, Link> cameFrom, Place goal) {
         List<Link> path = new ArrayList<>();

@@ -3,31 +3,41 @@ package map.place;
 import map.Link;
 import map.Terrain;
 
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
 // Места, являющиеся вершинами графа
 public abstract class Place {
-    // 1. Поля
 
+    // 1. Поля
     private static int idNext = 1;
 
     protected final int id;
     protected final String name;
     private final Set<Link> links = new HashSet<>();
+    protected final EnumSet<Terrain> supportedConnections = EnumSet.complementOf(EnumSet.of(Terrain.OCEAN));
 
     // 2. Конструктор
     public Place(String name) {
         this.id = idNext++;
-        this.name = Objects.requireNonNull(name, "Название места не может быть null");
+        this.name = Objects.requireNonNull(name, "Имя места не может быть null");
     }
 
-    // 3. Построение графов
+    // 3. Построение и настройка графа
+    public boolean canConnectBy(Terrain terrain) {
+        return supportedConnections.contains(terrain);
+    }
+
+    protected void addSupportedConnection(Terrain terrain) {
+        supportedConnections.add(Objects.requireNonNull(terrain, "Тип местности не может быть null"));
+    }
 
     public void connectTo(Place target, Terrain terrain, int duration) {
         Objects.requireNonNull(target, "Целевое место не может быть null");
-        connectTo(target, terrain, duration, "Путь " + this.name + "-" + target.name, "Путь " + target.name + "-" + this.name);}
+        connectTo( target, terrain, duration, "Путь " + this.name + "-" + target.name, "Путь " + target.name + "-" + this.name);
+    }
 
     public void connectTo(Place target, Terrain terrain, int duration, String linkName) {
         connectTo(target, terrain, duration, linkName, linkName);
@@ -37,6 +47,11 @@ public abstract class Place {
         Objects.requireNonNull(target, "Целевое место не может быть null");
         Objects.requireNonNull(terrain, "Тип местности не может быть null");
 
+        if (!this.canConnectBy(terrain) || !target.canConnectBy(terrain)) {
+            throw new IllegalArgumentException(
+                    "Нельзя соединить '" + this.name + "' и '" + target.getName() + "' типом местности " + terrain
+            );
+        }
         if (this.equals(target)) {
             throw new IllegalArgumentException("Нельзя соединить место с самим собой: " + name);
         }
@@ -48,8 +63,7 @@ public abstract class Place {
         target.links.add(new Link(target, this, duration, terrain, nameBack));
     }
 
-    // 4. get
-
+    // 4. Геттеры
     public int getId() {
         return id;
     }
@@ -62,8 +76,11 @@ public abstract class Place {
         return Set.copyOf(links);
     }
 
-    // 5. Методы object
+    public TransportHub<?> getTransportHub() {
+        return null;
+    }
 
+    // 5. Методы Object
     @Override
     public String toString() {
         return name;

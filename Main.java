@@ -3,12 +3,14 @@ import exception.InsufficientFundsException;
 import exception.NoRouteException;
 import exception.ShipCrashedException;
 import exception.TravelDangerException;
+
 import map.Terrain;
 import map.place.City;
 import map.place.House;
 import map.place.Plantation;
 import map.place.Port;
 import map.place.Country;
+
 import person.Condition;
 import person.LifeStatus;
 import person.Person;
@@ -17,7 +19,7 @@ import person.decision.EntrustMoneyDecision;
 import person.decision.ManagePlantationDecision;
 
 import java.util.EnumSet;
-import java.util.List;
+import java.util.Set;
 
 public class Main {
     public static void main(String[] args) {
@@ -61,8 +63,6 @@ public class Main {
         lisbonPort.connectTo(saoPauloPort, Terrain.OCEAN, 16, "Атлантический океан (Лисабон - Сан-Паулу)");
         londonPort.connectTo(saoPauloPort, Terrain.OCEAN, 30, "Атлантический океан (Лондон - Сан-Паулу)");
 
-        // СОЗДАНИЕ ПЕРСОНАЖЕЙ
-
         // Главный герой (стартует в Лиссабоне).
         Person hero = new Person(
                 "Робинзон", 30000, 27, LifeStatus.ALIVE,
@@ -88,8 +88,8 @@ public class Main {
         House widowHouse = new House("Поместье вдовы", london, widow);
         widow.setLocation(widowHouse);
 
-        List<Person> candidates = List.of(widow, friendCaptain);
-        candidates = List.of(widow);
+        Set<Person> candidates = Set.of(widow, friendCaptain);
+        // candidates = Set.of(widow);
 
         // Плантация героя в Сан-Паулу
         Plantation brazilPlantation = new Plantation("Сахарная плантация", saoPaulo, hero, 5);

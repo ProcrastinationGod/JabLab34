@@ -9,6 +9,7 @@ import person.Person;
 import transport.Transport;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
 public final class Journey {
@@ -17,51 +18,69 @@ public final class Journey {
 
     private Journey() { }
 
-    public static void start(Movable mover, List<Link> route)
+    // 1. Start для человека (Person)
+    public static void start(Person traveler, List<Link> route)
             throws TravelDangerException, InsufficientFundsException {
+        Objects.requireNonNull(traveler, "Person traveler не может быть null");
+        Objects.requireNonNull(route, "List<Link> route не может быть null");
+        
         for (Link path : route) {
             Terrain terrain = path.type();
+            TransportHub<?> startHub = path.from().getTransportHub();
 
-            if (mover instanceof Person traveler && !mover.canTrasspass(terrain) && path.from() instanceof TransportHub<?> hub) {
-                Transport transport = hub.hireTransport(traveler);
+            if (!traveler.canTrasspass(terrain) && startHub != null) {
+                Transport transport = startHub.hireTransport(traveler);
+                transport.board(traveler);
 
-                if (transport.canTrasspass(terrain)) {
-                    transport.board(traveler);
-                    start(transport, List.of(path)); // Нужную часть проезжает транспорт
-                    transport.disembark(traveler);
+                start(transport, List.of(path));
 
-                    if (path.to() instanceof TransportHub<?> endHub
-                            && endHub.getSupportedTransport().isInstance(transport)) {
-                        parkSafely(endHub, transport);
-                    }
-                    continue; // Переходим к следующему отрезку маршрута
-                } else {
-                    parkSafely(hub, transport);
+                transport.disembark(traveler);
+                TransportHub<?> endHub = path.to().getTransportHub();
+                if (endHub != null && endHub.getSupportedTransport().isInstance(transport)) {
+                    parkSafely(endHub, transport);
                 }
+                continue;
             }
 
-            // 2. Движение самого объекта (либо сам Transport, либо Person пешком)
-            System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + mover + " движется по маршруту '" + path.name() + "'");
+            // Пеший проход отрезка
+            System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + traveler + " идёт пешком по маршруту '" + path.name() + "'");
+            try {
+                for (int i = 0; i < path.ticks(); ++i) {
+                    if (RND.nextDouble() < terrain.getBaseDangerRate()) {
+                        terrain.checkDanger(path, traveler, null, RND);
+                    }
+                }
+            } catch (TravelDangerException e) {
+                if (traveler.isAlive()) {
+                    traveler.die();
+                }
+                throw e;
+            }
+            traveler.setLocation(path.to());
+        }
+    }
 
-            Person captain = (mover instanceof Transport t) ? t.getCaptain() : null;
-            Person pedestrian = (mover instanceof Person p) ? p : null;
+    // 2. Start для транспорта (Transport)
+    public static void start(Transport transport, List<Link> route)
+            throws TravelDangerException {
+        Objects.requireNonNull(transport, "Transport не может быть null");
+        Objects.requireNonNull(route, "List<link> route не может быть null");
+
+        for (Link path : route) {
+            Terrain terrain = path.type();
+            System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + transport + " движется по маршруту '" + path.name() + "'");
 
             try {
                 for (int i = 0; i < path.ticks(); ++i) {
                     if (RND.nextDouble() < terrain.getBaseDangerRate()) {
-                        terrain.checkDanger(path, pedestrian, captain, RND);
+                        terrain.checkDanger(path, null, transport.getCaptain(), RND);
                     }
                 }
             } catch (TravelDangerException e) {
-                if (mover instanceof Transport t) {
-                    t.destroy();
-                } else if (pedestrian != null && pedestrian.isAlive()) {
-                    pedestrian.die();
-                }
+                transport.destroy();
                 throw e;
             }
-
-            mover.setLocation(path.to());
+            transport.setLocation(path.to());
         }
     }
 

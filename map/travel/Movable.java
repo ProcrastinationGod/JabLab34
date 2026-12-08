@@ -10,6 +10,6 @@ public interface Movable {
     Place getLocation();
     void setLocation(Place location);
     boolean canTrasspass(Terrain terrain);
-
+    double getTerrainMultiplier(Terrain terrain);
     void moveTo(Place destination) throws NoRouteException, TravelDangerException, InsufficientFundsException;
 }

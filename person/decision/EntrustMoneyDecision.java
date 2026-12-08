@@ -7,14 +7,14 @@ import exception.TravelDangerException;
 import person.Person;
 import person.Trait;
 
-import java.util.Collection;
+import java.util.Set;
 import java.util.Random;
 
 public class EntrustMoneyDecision extends Decision {
-    private final Collection<Person> candidates;
+    private final Set<Person> candidates;
     private final long amount;
 
-    public EntrustMoneyDecision(Collection<Person> candidates, long amount) {
+    public EntrustMoneyDecision(Set<Person> candidates, long amount) {
         super("Доверить деньги на хранение");
         this.candidates = candidates;
         this.amount = amount;
@@ -23,7 +23,7 @@ public class EntrustMoneyDecision extends Decision {
     @Override
     protected void execute() throws NoRouteException, InsufficientFundsException, TravelDangerException {
         // Выбираем наиболее надёжного человека из кандидатов
-        Person bestTrustee = chooseBestTrustee();
+        Person bestTrustee = chooseTrustedPerson();
         if (bestTrustee == null) {
             System.out.println(executer + " не нашёл никого достойного доверия и оставил деньги при себе.");
             return;
@@ -40,7 +40,7 @@ public class EntrustMoneyDecision extends Decision {
         executer.transferMoney(bestTrustee, amount);
     }
 
-    private Person chooseBestTrustee() {
+    private Person chooseTrustedPerson() {
         Person best = null;
         double bestScore = -10000;
 

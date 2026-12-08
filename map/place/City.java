@@ -5,26 +5,57 @@ import person.Person;
 import transport.Cart;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 public class City extends Place implements TransportHub<Cart> {
+
+    // 1. Поля и константы
     private static final int MIN_CARTS = 3;
     private static final long CART_HIRE_COST = 30;
 
-    private Country country;
+    private final Country country;
     private final Set<Cart> cartsIn = new HashSet<>();
 
+    // 2. Конструктор
     public City(String name, Country country) {
         super(name);
-        this.country = country;
+        this.country = Objects.requireNonNull(country, "Страна не может быть null");
+    }
+
+    // 3. Геттеры
+    public Country getCountry() {
+        return country;
     }
 
     public Set<Cart> getCarts() {
         return Set.copyOf(this.cartsIn);
     }
 
-    public Country getCountry() {
-        return country;
+    @Override
+    public TransportHub<Cart> getTransportHub() {
+        return this;
+    }
+
+    // 4. Реализация интерфейса TransportHub<Cart>
+    @Override
+    public Class<Cart> getSupportedTransport() {
+        return Cart.class;
+    }
+
+    @Override
+    public Cart hireTransport(Person client) throws InsufficientFundsException {
+        ensureCartsAvailable();
+
+        Cart chosenCart = cartsIn.iterator().next();
+        Person owner = chosenCart.getOwner();
+
+        if (owner != null && !owner.equals(client)) {
+            client.transferMoney(owner, CART_HIRE_COST);
+        }
+
+        removeTransport(chosenCart);
+        return chosenCart;
     }
 
     @Override
@@ -38,37 +69,11 @@ public class City extends Place implements TransportHub<Cart> {
         cartsIn.remove(cart);
     }
 
-
-
-
-    // Нанять повозку в городе
-    @Override
-    public Cart hireTransport(Person client) throws InsufficientFundsException {
-        ensureCartsAvailable();
-
-        Cart chosenCart = cartsIn.iterator().next();
-
-        // Оплачиваем поездку возничему
-        Person owner = chosenCart.getOwner();
-        
-        if (owner != null && !owner.equals(client)) {
-            client.transferMoney(owner, CART_HIRE_COST);
-        }
-
-        removeTransport(chosenCart);
-        return chosenCart;
-    }
-
-    // Пополняем город повозками, если их меньше 3
+    // 5. Приватные вспомогательные методы
     private void ensureCartsAvailable() {
         while (cartsIn.size() < MIN_CARTS) {
             Person coachman = new Person(this);
             parkTransport(new Cart(this, coachman));
         }
-    }
-
-        @Override
-    public Class<Cart> getSupportedTransport() {
-        return Cart.class;
     }
 }

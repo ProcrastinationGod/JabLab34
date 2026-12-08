@@ -7,11 +7,17 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class Plantation extends CityObject implements Ownable {
-    private Person owner;
-    private Set<Person> slaves = new HashSet<>();
 
+    // 1. Поля
+    private Person owner;
+    private final Set<Person> slaves = new HashSet<>();
+
+    // 2. Конструктор
     public Plantation(String name, City city, Person owner, int workerCount) {
         super(name, city);
+        if (workerCount < 0) {
+            throw new IllegalArgumentException("Количество работников не может быть отрицательным: " + workerCount);
+        }
         this.owner = owner;
         if (owner != null) {
             owner.addAsset(this);
@@ -19,13 +25,7 @@ public class Plantation extends CityObject implements Ownable {
         generateSlaves(workerCount);
     }
 
-    // Генерирует рабов
-    private void generateSlaves(int count) {
-        for (int i = 0; i < count; i++) {
-            slaves.add(new Person(this));
-        }
-    }
-
+    // 3. Геттеры и управление собственностью (Ownable)
     @Override
     public Person getOwner() {
         return owner;
@@ -41,13 +41,15 @@ public class Plantation extends CityObject implements Ownable {
         }
     }
 
-    public Set<Person> getWorkers() {
+    public Set<Person> getSlaves() {
         return Set.copyOf(slaves);
     }
 
+    // 4. Действия с работниками
     public void freeSlave(Person slave) {
-        slaves.remove(slave);
-        System.out.println(slave.getName() + " был освобожден от рабства ");
+        if (slave != null && slaves.remove(slave)) {
+            System.out.println(slave.getName() + " был освобожден от рабства");
+        }
     }
 
     public int freeSlaves() {
@@ -55,7 +57,14 @@ public class Plantation extends CityObject implements Ownable {
         for (Person slave : slaves) {
             System.out.println(slave + " был освобожден от рабства");
         }
-        slaves.clear(); // Очищаем множество ПОСЛЕ завершения цикла!
+        slaves.clear();
         return count;
+    }
+
+    // 5. Приватные вспомогательные методы
+    private void generateSlaves(int count) {
+        for (int i = 0; i < count; i++) {
+            slaves.add(new Person(this));
+        }
     }
 }

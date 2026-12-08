@@ -3,8 +3,11 @@ package person.decision;
 import exception.InsufficientFundsException;
 import exception.NoRouteException;
 import exception.TravelDangerException;
+
 import finance.Ownable;
+
 import map.place.Plantation;
+
 import person.Trait;
 
 public class ManagePlantationDecision extends Decision {

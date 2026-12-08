@@ -141,6 +141,7 @@ public class Person implements Movable {
         return (terrain.equals(Terrain.CITY_ROAD));
     }
 
+    @Override
     public double getTerrainMultiplier(Terrain terrain) {
         return switch (terrain) {
             case OCEAN -> {
