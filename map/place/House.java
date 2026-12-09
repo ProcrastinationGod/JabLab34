@@ -12,6 +12,7 @@ public class House extends CityObject implements Ownable {
         owner.addAsset(this);
     }
 
+    @Override
     public Person getOwner() {
         return owner;
     }

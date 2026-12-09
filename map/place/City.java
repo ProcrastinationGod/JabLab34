@@ -21,7 +21,7 @@ public class City extends Place implements TransportHub<Cart> {
     // 2. Конструктор
     public City(String name, Country country) {
         super(name);
-        this.country = Objects.requireNonNull(country, "Страна не может быть null");
+        this.country = Objects.requireNonNull(country, "Country не может быть null");
     }
 
     // 3. Геттеры

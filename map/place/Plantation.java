@@ -25,7 +25,7 @@ public class Plantation extends CityObject implements Ownable {
         generateSlaves(workerCount);
     }
 
-    // 3. Геттеры и управление собственностью (Ownable)
+    // 3. Геттеры и управление собственностью
     @Override
     public Person getOwner() {
         return owner;

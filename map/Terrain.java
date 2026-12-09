@@ -22,8 +22,7 @@ public enum Terrain {
     },
     OCEAN(0.03) {
         @Override
-        public void checkDanger(Link path, Movable mover)
-                throws ShipCrashedException {
+        public void checkDanger(Link path, Movable mover) throws ShipCrashedException {
             System.out.println("  [ОПАСНОСТЬ] На пути '" + path.name() + "' начался шторм!");
 
             double survivalChance = mover.getSurvivalSkill();
@@ -38,8 +37,7 @@ public enum Terrain {
     },
     MOUNTAIN_ROAD(0.25) {
         @Override
-        public void checkDanger(Link path, Movable mover)
-                throws EatenByWolvesException {
+        public void checkDanger(Link path, Movable mover) throws EatenByWolvesException {
             System.out.println("  [ОПАСНОСТЬ] На пути '" + path.name() + "' напала стая волков!");
 
             double survivalChance = Math.min(0.95, mover.getSurvivalSkill());

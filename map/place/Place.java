@@ -17,7 +17,11 @@ public abstract class Place {
     protected final int id;
     protected final String name;
     private final Set<Link> links = new HashSet<>();
-    protected final EnumSet<Terrain> supportedConnections = EnumSet.complementOf(EnumSet.of(Terrain.OCEAN));
+    protected final EnumSet<Terrain> supportedConnections = EnumSet.of(
+        Terrain.CITY_ROAD,
+        Terrain.ROAD,
+        Terrain.MOUNTAIN_ROAD
+    );
 
     // 2. Конструктор
     public Place(String name) {
@@ -48,9 +52,7 @@ public abstract class Place {
         Objects.requireNonNull(terrain, "Тип местности не может быть null");
 
         if (!this.canConnectBy(terrain) || !target.canConnectBy(terrain)) {
-            throw new IllegalArgumentException(
-                    "Нельзя соединить '" + this.name + "' и '" + target.getName() + "' типом местности " + terrain
-            );
+            throw new IllegalArgumentException("Нельзя соединить '" + this.name + "' и '" + target.getName() + "' типом местности " + terrain);
         }
         if (this.equals(target)) {
             throw new IllegalArgumentException("Нельзя соединить место с самим собой: " + name);

@@ -84,15 +84,7 @@ public class Person implements Movable {
 
     public Person(Place place) {
         Random rnd = new Random();
-        this(
-                NameGenerator.generate(),
-                50 + rnd.nextInt(1951),
-                20 + rnd.nextInt(36),
-                LifeStatus.ALIVE,
-                Trait.randomSet(),
-                Condition.NORMAL,
-                place
-        );
+        this(NameGenerator.generate(),50 + rnd.nextInt(1951),20 + rnd.nextInt(36),LifeStatus.ALIVE,Trait.randomSet(),Condition.NORMAL,place);
         this.condition = Condition.generateRandomCondition(this.traits);
     }
 

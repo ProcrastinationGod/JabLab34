@@ -12,8 +12,7 @@ public final class Journey {
 
     private Journey() { }
 
-    public static void start(Movable mover, List<Link> route)
-            throws TravelDangerException, InsufficientFundsException {
+    public static void start(Movable mover, List<Link> route) throws TravelDangerException, InsufficientFundsException {
         Objects.requireNonNull(mover, "Movable не может быть null");
         Objects.requireNonNull(route, "Route не может быть null");
 

@@ -15,7 +15,7 @@ public enum Trait {
     GENEROUS(0.0),
     HONEST(0.0),
     HUMANIST(0.0),
-    SEAFAN(0.10); 
+    SEAFAN(0.0); 
 
     private final double survivalSkill;
     private Trait oppositeTrait;

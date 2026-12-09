@@ -22,7 +22,6 @@ public class Port extends CityObject implements TransportHub<Ship> {
     public Port(String name, City city) {
         super(name, city);
 
-        // Настраиваем разрешённые типы связей для порта (до соединения с городом!)
         supportedConnections.clear();
         supportedConnections.addAll(EnumSet.of(Terrain.CITY_ROAD, Terrain.OCEAN));
 
@@ -74,7 +73,7 @@ public class Port extends CityObject implements TransportHub<Ship> {
         shipsIn.remove(ship);
     }
 
-    // 5. Приватные вспомогательные методы
+    // Приватный методы
     private void ensureTransportAvailable() {
         while (shipsIn.size() < MIN_SHIPS) {
             Person captain = new Person(this);

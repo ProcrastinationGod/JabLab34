@@ -20,11 +20,6 @@ public class ManagePlantationDecision extends Decision {
 
     @Override
     protected void execute() throws NoRouteException, InsufficientFundsException, TravelDangerException {
-        if (plantation == null) {
-            System.out.println("  [РЕШЕНИЕ] У " + executer + " нет плантации!");
-            return;
-        }
-
         if (!executer.getLocation().equals(plantation)) {
             executer.moveTo(plantation);
         }

@@ -44,7 +44,7 @@ public abstract class Transport implements Ownable, Movable {
 
     // 3. Управление пассажирами и жизненным циклом
     public void board(Person person) {
-            Objects.requireNonNull(person, "Person не может быть null");
+        Objects.requireNonNull(person, "Person не может быть null");
         if (destroyed) {
             throw new IllegalStateException("Нельзя сесть на разрушенный транспорт");
         }

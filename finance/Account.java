@@ -1,4 +1,5 @@
 package finance;
+
 import exception.InsufficientFundsException;
 
 public class Account {
