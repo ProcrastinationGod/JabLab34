@@ -15,7 +15,7 @@ import java.util.PriorityQueue;
 
 public final class PathFinder {
 
-    private record Node(Place place, double cost) implements Comparable<Node> {
+        private record Node(Place place, double cost) implements Comparable<Node> {
         @Override
         public int compareTo(Node other) {
             return Double.compare(this.cost, other.cost);

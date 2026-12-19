@@ -17,4 +17,8 @@ public class House extends CityObject implements Ownable {
         return owner;
     }
     
+    @Override
+    public String toString() {
+        return name + " (owner=" + owner.getName() + ")";
+    }
 }

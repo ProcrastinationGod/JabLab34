@@ -36,8 +36,8 @@ public abstract class Transport implements Ownable, Movable {
     public Transport(Place location, Person owner, EnumSet<Terrain> supportedTerrain) {
         this.id = nextId++;
         this.location = Objects.requireNonNull(location, "Локация не может быть null");
-        this.owner = owner;
-        this.driver = owner; // По умолчанию владелец сам управляет транспортом
+        this.owner = Objects.requireNonNull(owner, "Person не может быть null");
+        this.driver = owner;
         this.supportedTerrain = Objects.requireNonNull(supportedTerrain, "Список местностей не может быть null");
         this.name = "Транспорт"; 
     }
@@ -91,8 +91,7 @@ public abstract class Transport implements Ownable, Movable {
     }
 
     public void setDriver(Person driver) {
-        Objects.requireNonNull(driver, "Person не может быть null");
-        this.driver = driver;
+        this.driver = Objects.requireNonNull(driver, "Person не может быть null");;
     }
 
     public Person getCaptain() {
@@ -124,8 +123,8 @@ public abstract class Transport implements Ownable, Movable {
     }
 
     public void setOwner(Person owner) {
-        Objects.requireNonNull(owner, "Person не может быть null");
-        this.owner = owner;
+        this.owner = Objects.requireNonNull(owner, "Person не может быть null");;
+        owner.addAsset(this);
     }
 
     public EnumSet<Terrain> getSupportedTerrain() {

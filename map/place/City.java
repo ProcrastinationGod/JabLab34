@@ -46,7 +46,7 @@ public class City extends Place implements TransportHub<Cart> {
 
     @Override
     public Cart hireTransport(Person client) throws InsufficientFundsException {
-        ensureCartsAvailable();
+        ensureTransportAvailable();
 
         Cart chosenCart = cartsIn.iterator().next();
         Person owner = chosenCart.getOwner();
@@ -71,10 +71,16 @@ public class City extends Place implements TransportHub<Cart> {
     }
 
     // 5. Приватные вспомогательные методы
-    private void ensureCartsAvailable() {
+    private void ensureTransportAvailable() {
         while (cartsIn.size() < MIN_CARTS) {
             Person coachman = new Person(this);
             parkTransport(new Cart(this, coachman));
         }
+    }
+
+    // 6. Перезапись методов Object
+    @Override
+    public String toString() {
+        return name + " (" + country.getName() + ")";
     }
 }

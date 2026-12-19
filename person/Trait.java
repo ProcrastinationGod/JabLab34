@@ -47,9 +47,7 @@ public enum Trait {
         Random rnd = new Random();
         Trait[] allTraits = values();
         if (amount < 1 || amount > allTraits.length) {
-            throw new IllegalArgumentException(
-                "Некорректное количество черт: " + amount + " (допустимо от 1 до " + allTraits.length + ")"
-            );
+            throw new IllegalArgumentException("Некорректное количество черт: " + amount + " (допустимо от 1 до " + allTraits.length + ")");
         }
 
         List<Trait> pool = new ArrayList<>(List.of(allTraits));

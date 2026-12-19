@@ -90,8 +90,7 @@ public class Person implements Movable {
 
     // 4. Жизненный цикл
     
-    public void makeDecision(Decision decision)
-            throws NoRouteException, InsufficientFundsException, TravelDangerException {
+    public void makeDecision(Decision decision) throws NoRouteException, InsufficientFundsException, TravelDangerException {
         Objects.requireNonNull(decision, "Decision не может быть null");
         if (!isAlive()) {
             throw new DeadPersonException(this.name, "принимать решения");
@@ -149,7 +148,7 @@ public class Person implements Movable {
             return;
         }
 
-        System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + this + " идёт пешком по маршруту '" + path.name() + "'");
+        System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + this.name + " идёт пешком по маршруту '" + path.name() + "'");
         Journey.runTicks(this, path);
         setLocation(path.to());
     }
@@ -187,12 +186,12 @@ public class Person implements Movable {
 
     public void receiveMoney(long amount) throws InsufficientFundsException {
         account.deposit(amount);
-        System.out.println("  [ФИНАНСЫ] " + getName() + " принимает деньги в количестве: " + amount);
+        System.out.println("  [ФИНАНСЫ] " + this.name + " принимает деньги в количестве: " + amount);
     }
 
     public void takeMoney(long amount) throws InsufficientFundsException {
         account.withdraw(amount);
-        System.out.println("  [ФИНАНСЫ] " + getName() + " снимает деньги в количестве: " + amount);
+        System.out.println("  [ФИНАНСЫ] " + this.name + " снимает деньги в количестве: " + amount);
     }
 
     public void transferMoney(Person receiver, long amount) throws InsufficientFundsException {
@@ -276,16 +275,15 @@ public class Person implements Movable {
 
     @Override
     public void setLocation(Place place) {
-        Objects.requireNonNull(place, "Place не может быть null");
-        this.place = place;
-        System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + this + " прибыл в " + place);
+        this.place = Objects.requireNonNull(place, "Place не может быть null");;
+        System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + this.name + " прибыл в " + place);
     }
 
     // 8. Методы Object
 
     @Override
     public String toString() {
-        return name;
+        return name + "(" + ((this.isAlive() ? "жив" : "мертв")) + ")";
     }
 
     @Override

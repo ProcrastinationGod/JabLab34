@@ -46,6 +46,11 @@ public class Plantation extends CityObject implements Ownable {
     }
 
     // 4. Действия с работниками
+    public int countSlaves() {
+        return slaves.size();
+    }
+
+
     public void freeSlave(Person slave) {
         if (slave != null && slaves.remove(slave)) {
             System.out.println(slave.getName() + " был освобожден от рабства");
@@ -55,7 +60,7 @@ public class Plantation extends CityObject implements Ownable {
     public int freeSlaves() {
         int count = slaves.size();
         for (Person slave : slaves) {
-            System.out.println(slave + " был освобожден от рабства");
+            System.out.println(slave.getName() + " был освобожден от рабства");
         }
         slaves.clear();
         return count;
@@ -66,5 +71,10 @@ public class Plantation extends CityObject implements Ownable {
         for (int i = 0; i < count; i++) {
             slaves.add(new Person(this));
         }
+    }
+
+    // 6. Методы Object
+    public String toString() {
+        return name + "(owner=" + owner.getName() + ", slavesAmount=" + countSlaves() + ")";
     }
 }
