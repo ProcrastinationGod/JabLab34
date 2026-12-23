@@ -32,6 +32,7 @@ public class Person implements Movable {
     // 1. Стат поля и вложенные классы
 
     private static int nextId = 1;
+    private static final Random RND = new Random();
 
     private static final class NameGenerator {
         private static final String[] FIRST_NAMES = {
@@ -83,8 +84,7 @@ public class Person implements Movable {
     }
 
     public Person(Place place) {
-        Random rnd = new Random();
-        this(NameGenerator.generate(),50 + rnd.nextInt(1951),20 + rnd.nextInt(36),LifeStatus.ALIVE,Trait.randomSet(),Condition.NORMAL,place);
+        this(NameGenerator.generate(),50 + RND.nextInt(1951),20 + RND.nextInt(36),LifeStatus.ALIVE,Trait.randomSet(),Condition.NORMAL,place);
         this.condition = Condition.generateRandomCondition(this.traits);
     }
 
