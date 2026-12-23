@@ -25,11 +25,11 @@ public class EntrustMoneyDecision extends Decision {
         // Выбираем наиболее надёжного человека из кандидатов
         Person bestTrustee = chooseTrustedPerson();
         if (bestTrustee == null) {
-            System.out.println(executer.getName() + " не нашёл никого достойного доверия и оставил деньги при себе.");
+            System.out.println("  [РЕШЕНИЕ] " + executer.getName() + " не нашёл никого достойного доверия и оставил деньги при себе.");
             return;
         }
 
-        System.out.println("После оценки кандидатов выбран: " + bestTrustee.getName() + ".");
+        System.out.println("  [РЕШЕНИЕ] " + "После оценки кандидатов выбран: " + bestTrustee.getName() + ".");
 
         // Отправляется прямо к доверенному лицу
         if (!executer.getLocation().equals(bestTrustee.getLocation())) {

@@ -89,15 +89,14 @@ public class Main {
         widow.setLocation(widowHouse);
 
         Set<Person> candidates = Set.of(widow, friendCaptain);
-        // candidates = Set.of(widow);
-
+        
         // Плантация героя в Сан-Паулу
         Plantation brazilPlantation = new Plantation("Сахарная плантация", saoPaulo, hero, 5);
 
         // Cюжет
         System.out.println("=== НАЧАЛО ИСТОРИИ ===");
         System.out.println("Герой: " + hero + " | Черты: " + hero.getTraits() + " | Баланс: " + hero.getBalance() + " монет.");
-        System.out.println("Стартовая локация: " + hero.getLocation());
+        System.out.println("Стартовая локация: " + hero.getLocation() + "\n");
 
         try {
             hero.makeDecision(new EntrustMoneyDecision(candidates, 15000));

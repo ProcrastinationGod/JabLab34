@@ -32,10 +32,10 @@ public class ManagePlantationDecision extends Decision {
         if (executer.hasTrait(Trait.GREEDY)) humanityScore -= 2;
 
         if (humanityScore > 0) {
-            System.out.println("Проявив гуманизм и щедрость, " + executer.getName() + " решил освободить рабов на плантации");
+            System.out.println("  [РЕШЕНИЕ] " + "Проявив гуманизм и щедрость, " + executer.getName() + " решил освободить рабов на плантации");
             plantation.freeSlaves();
         } else {
-            System.out.println(executer.getName() + " решил оставить прежний порядок.");
+            System.out.println("  [РЕШЕНИЕ] " +executer.getName() + " решил оставить прежний порядок.");
         }
     }
 }

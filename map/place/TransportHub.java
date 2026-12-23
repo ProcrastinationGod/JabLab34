@@ -11,6 +11,7 @@ public interface TransportHub<T extends Transport> {
     void removeTransport(T transport);
 
     default void park(Transport transport) {
+        // Попытка припарковать транспорт, если тип поддерживаемого транспорта не совпадает, то вылетает ошибка
         parkTransport(getSupportedTransport().cast(transport));
     }
 }

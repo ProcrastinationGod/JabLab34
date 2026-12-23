@@ -107,7 +107,6 @@ public class Person implements Movable {
     }
 
     // 5. Перемещение 
-
     @Override
     public void moveTo(Place destination)
             throws NoRouteException, InsufficientFundsException, TravelDangerException {
@@ -115,8 +114,11 @@ public class Person implements Movable {
         if (!isAlive()) {
             throw new DeadPersonException(this.name, "перемещаться");
         }
+        if (destination == place) {
+            return;
+        }
         List<Link> route = PathFinder.findPath(this.place, destination, this);
-        System.out.println(this.getName() + " отправляется в "  + place.getName() + "...");
+        System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + this.getName() + " отправляется в "  + place.getName() + "...");
         Journey.start(this, route);
     }
 
@@ -125,8 +127,9 @@ public class Person implements Movable {
         if (!isAlive()) {
             throw new DeadPersonException(this.name, "перемещаться");
         }
-        System.out.println(this.getName() + " отправляется к " + person.getName() + "...");
-        moveTo(person.getLocation());
+        Place destination = person.getLocation();
+        System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + this.getName() + " отправляется к " + person.getName() + "...");
+        moveTo(destination);
     }
 
     @Override
@@ -182,8 +185,8 @@ public class Person implements Movable {
             die();
         }
     }
-    // 6. Финансы
 
+    // 6. Финансы
     public void receiveMoney(long amount) throws InsufficientFundsException {
         account.deposit(amount);
         System.out.println("  [ФИНАНСЫ] " + this.name + " принимает деньги в количестве: " + amount);
@@ -276,7 +279,7 @@ public class Person implements Movable {
     @Override
     public void setLocation(Place place) {
         this.place = Objects.requireNonNull(place, "Place не может быть null");;
-        System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + this.name + " прибыл в " + place);
+        System.out.println("  [ПЕРЕМЕЩЕНИЕ] " + this.name + " прибыл в " + place.getName());
     }
 
     // 8. Методы Object

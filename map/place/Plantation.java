@@ -4,6 +4,7 @@ import finance.Ownable;
 import person.Person;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 public class Plantation extends CityObject implements Ownable {
@@ -18,27 +19,21 @@ public class Plantation extends CityObject implements Ownable {
         if (workerCount < 0) {
             throw new IllegalArgumentException("Количество работников не может быть отрицательным: " + workerCount);
         }
-        this.owner = owner;
-        if (owner != null) {
-            owner.addAsset(this);
-        }
+        this.owner = Objects.requireNonNull(owner);
+        owner.addAsset(this);
         generateSlaves(workerCount);
     }
 
-    // 3. Геттеры и управление собственностью
+    // 3. Геттеры
     @Override
     public Person getOwner() {
         return owner;
     }
 
     public void setOwner(Person newOwner) {
-        if (this.owner != null) {
-            this.owner.removeAsset(this);
-        }
-        this.owner = newOwner;
-        if (newOwner != null) {
-            newOwner.addAsset(this);
-        }
+        this.owner.removeAsset(this);
+        this.owner = Objects.requireNonNull(newOwner);
+        newOwner.addAsset(this);
     }
 
     public Set<Person> getSlaves() {
@@ -50,20 +45,16 @@ public class Plantation extends CityObject implements Ownable {
         return slaves.size();
     }
 
-
     public void freeSlave(Person slave) {
         if (slave != null && slaves.remove(slave)) {
-            System.out.println(slave.getName() + " был освобожден от рабства");
+            System.out.println("  [ПЛАНТАЦИЯ] " + slave.getName() + " был освобожден от рабства");
         }
     }
 
-    public int freeSlaves() {
-        int count = slaves.size();
-        for (Person slave : slaves) {
-            System.out.println(slave.getName() + " был освобожден от рабства");
+    public void freeSlaves() {
+        for (Person slave : Set.copyOf(slaves)) {
+            this.freeSlave(slave);
         }
-        slaves.clear();
-        return count;
     }
 
     // 5. Приватные вспомогательные методы

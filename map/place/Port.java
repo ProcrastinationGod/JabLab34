@@ -49,12 +49,13 @@ public class Port extends CityObject implements TransportHub<Ship> {
         Objects.requireNonNull(client, "Клиент не может быть null");
         ensureTransportAvailable();
 
+        // Берется случайный корабль
         Ship chosenShip = shipsIn.iterator().next();
         Person owner = chosenShip.getOwner();
 
         if (owner != null && !owner.equals(client)) {
             client.transferMoney(owner, SHIP_HIRE_COST);
-            System.out.println(client.getName() + " нанимает корабль у капитана " + owner.getName());
+            System.out.println("  [НАЙМ] " + client.getName() + " нанимает корабль у капитана " + owner.getName());
         }
 
         removeTransport(chosenShip);

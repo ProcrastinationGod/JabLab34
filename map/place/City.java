@@ -53,6 +53,7 @@ public class City extends Place implements TransportHub<Cart> {
 
         if (owner != null && !owner.equals(client)) {
             client.transferMoney(owner, CART_HIRE_COST);
+            System.out.println("  [НАЙМ] " + client.getName() + " нанимает карету у возницы " + owner.getName());
         }
 
         removeTransport(chosenCart);
